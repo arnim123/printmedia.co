@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # MongoDB
+  mongo:
+    image: mongo:7
+    container_name: printcraft-mongo
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    environment:
+      MONGO_INITDB_DATABASE: printcraft
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - printcraft-net
+
+  # Redis
+  redis:
+    image: redis:7-alpine
+    container_name: printcraft-redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    networks:
+      - printcraft-net
+
+  # MinIO (S3-compatible storage)
+  minio:
+    image: minio/minio
+    container_name: printcraft-minio
+    restart: unless-stopped
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    environment:
+      MINIO_ROOT_USER: printcraft
+      MINIO_ROOT_PASSWORD: printcraft123
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio-data:/data
+    networks:
+      - printcraft-net
+
+volumes:
+  mongo-data:
+  minio-data:
+
+networks:
+  printcraft-net:
+    driver: bridge
